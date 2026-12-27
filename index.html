@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a2123" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Automaton VII" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>Jaquet Clockwork Quill Automaton — Mechanical Signature Studio</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene-canvas"></canvas>
+
+      <!-- Subtle museum HUD overlay -->
+      <header class="hud-header">
+        <div class="brand-badge">
+          <span class="brand-dot" id="status-dot"></span>
+          <div>
+            <h1>AUTOMATON No. VII</h1>
+            <p class="subtitle" id="status-label">Initializing Horological Assembly...</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn hidden" id="btn-install-app" title="Install on Desktop or Phone">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Install App</span>
+          </button>
+          <button class="icon-btn" id="btn-handcrank" title="Wind Crank by Hand to Write">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="7"/>
+              <path d="M12 12L16.5 7.5"/>
+              <circle cx="16.5" cy="7.5" r="1.7" fill="currentColor"/>
+            </svg>
+            <span id="handcrank-label">Hand Crank</span>
+          </button>
+          <button class="icon-btn cinema-btn" id="btn-record-clip" title="Automatically record multi-angle cinematic video clip">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            <span id="record-clip-label">Auto Video Clip</span>
+          </button>
+          <button class="icon-btn" id="btn-sound" title="Toggle Mechanical Audio">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span id="sound-label">Audio Off</span>
+          </button>
+          <button class="icon-btn" id="btn-snapshot" title="Capture High-Res Studio Photo">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span>Snapshot</span>
+          </button>
+          <button class="icon-btn" id="btn-panel-toggle" title="Toggle Inspector Controls">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Mechanics</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Recording Indicator Banner (shown during Auto Video Clip) -->
+      <div id="cinema-rec-badge" class="cinema-rec-badge hidden">
+        <span class="rec-dot"></span>
+        <span class="rec-time" id="rec-time">00:00</span>
+        <span class="rec-shot" id="rec-shot">Shot 1/5 · Low Crane Assembly</span>
+        <button type="button" class="rec-stop-btn" id="btn-stop-clip">Finish</button>
+      </div>
+
+      <!-- Part Hover Tooltip -->
+      <div id="part-tooltip" class="part-tooltip hidden">
+        <div class="tooltip-stage" id="tooltip-stage"></div>
+        <div class="tooltip-name" id="tooltip-name"></div>
+        <div class="tooltip-spec" id="tooltip-spec"></div>
+      </div>
+
+      <!-- Assembly Stage Progress Strip (shown during assembly) -->
+      <div id="assembly-banner" class="assembly-banner hidden">
+        <div class="assembly-banner-top">
+          <span class="assembly-phase-tag" id="assembly-phase-tag">PHASE 1 / 6</span>
+          <span class="assembly-part-name" id="assembly-part-name">Walnut Plinth</span>
+          <span class="assembly-pct" id="assembly-pct">0%</span>
+        </div>
+        <div class="assembly-progress-track">
+          <div class="assembly-progress-fill" id="assembly-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Tactile Hand-Crank Brass Dial Widget -->
+      <div id="crank-dial-widget" class="crank-dial-widget hidden">
+        <div class="crank-dial-header">
+          <span class="crank-dial-title">MANUAL HAND CRANK</span>
+          <button type="button" class="crank-reset-btn" id="btn-crank-reset" title="Reset paper to rewrite by hand">Reset</button>
+        </div>
+        <div class="crank-wheel" id="crank-wheel" role="slider" aria-label="Turn crank clockwise to write" tabindex="0">
+          <svg class="crank-ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" class="crank-track-bg" />
+            <circle cx="60" cy="60" r="52" class="crank-track-fill" id="crank-progress-arc" />
+          </svg>
+          <div class="crank-arm-visual" id="crank-arm-visual">
+            <div class="crank-arm-bar"></div>
+            <div class="crank-arm-knob"></div>
+            <div class="crank-center-cap"></div>
+          </div>
+          <span class="crank-pct-center" id="crank-pct-center">0%</span>
+        </div>
+        <p class="crank-dial-hint" id="crank-dial-hint">Drag clockwise ↻ or turn 3D ivory handle</p>
+      </div>
+
+      <!-- Right Mechanical Inspector Drawer (collapsible) -->
+      <aside id="inspector-drawer" class="inspector-drawer collapsed">
+        <div class="drawer-section">
+          <div class="section-title">Assembly &amp; Inspection</div>
+          <div class="slider-row">
+            <label for="explode-slider">Explode / Assemble</label>
+            <span id="explode-val">100% Assembled</span>
+          </div>
+          <input id="explode-slider" type="range" min="0" max="100" value="100" />
+          <div class="btn-grid-2">
+            <button class="subtle-btn" id="btn-explode">Explode All Parts</button>
+            <button class="subtle-btn" id="btn-assemble-only">Assemble Sequence</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-title">Calligraphy &amp; Mechanism</div>
+          <div class="field-row">
+            <label for="ink-select">Ink Pigmentation</label>
+            <select id="ink-select">
+              <option value="noir">Carbon Iron-Gall Noir</option>
+              <option value="sepia">Antique Walnut Sepia</option>
+              <option value="prussian">Prussian Blue Steel</option>
+              <option value="crimson">Venetian Crimson</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="speed-select">Mainspring Speed</label>
+            <select id="speed-select">
+              <option value="0.6">0.6× Inspection</option>
+              <option value="1" selected>1.0× Authentic</option>
+              <option value="1.75">1.75× Brisk</option>
+              <option value="2.5">2.5× Rapid</option>
+            </select>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-auto-assemble" checked />
+            <span>Re-assemble parts before each name</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-auto-write" checked />
+            <span>Auto-start shortly after typing</span>
+          </label>
+        </div>
+
+        <div class="drawer-section">
+          <div class="section-title">Camera Angles</div>
+          <div class="cam-pills">
+            <button class="cam-pill active" data-cam="hero">Hero Reference</button>
+            <button class="cam-pill" data-cam="platen">Quill &amp; Paper</button>
+            <button class="cam-pill" data-cam="gears">Clockwork Stack</button>
+            <button class="cam-pill" data-cam="crank">Crank &amp; Escapement</button>
+            <button class="cam-pill" data-cam="side">Linkage Profile</button>
+          </div>
+        </div>
+
+        <div class="drawer-section telemetry-section">
+          <div class="section-title">Live Telemetry</div>
+          <div class="telemetry-grid">
+            <div class="tele-item">
+              <span>Parts Locked</span>
+              <strong id="tele-parts">0 / 0</strong>
+            </div>
+            <div class="tele-item">
+              <span>Main Wheel RPM</span>
+              <strong id="tele-rpm">0.0</strong>
+            </div>
+            <div class="tele-item">
+              <span>Quill State</span>
+              <strong id="tele-quill">Idle</strong>
+            </div>
+            <div class="tele-item">
+              <span>Stroke Progress</span>
+              <strong id="tele-progress">0%</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Automated Multi-Angle Video Clip Preview Modal -->
+      <div id="clip-modal" class="clip-modal hidden" role="dialog" aria-modal="true" aria-labelledby="clip-modal-title">
+        <div class="clip-card">
+          <div class="clip-card-header">
+            <div>
+              <h2 id="clip-modal-title">Cinematic Multi-Angle Clip Ready</h2>
+              <p class="clip-meta" id="clip-meta">0.0s · 60fps</p>
+            </div>
+            <button type="button" class="clip-close-btn" id="btn-close-clip" aria-label="Close">✕</button>
+          </div>
+          <video id="clip-preview-video" class="clip-preview-video" controls autoplay loop playsinline></video>
+          <div class="clip-card-actions">
+            <button type="button" class="primary-btn" id="btn-download-clip">Download Video Clip</button>
+            <button type="button" class="secondary-btn" id="btn-record-again">Record New Angle Mix</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Primary Name Control Bar -->
+      <footer class="control-dock">
+        <form id="write-form" class="name-form" autocomplete="off">
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
+                <line x1="16" y1="8" x2="2" y2="22"/>
+                <line x1="17.5" y1="15" x2="9" y2="15"/>
+              </svg>
+            </span>
+            <input
+              id="name-input"
+              type="text"
+              maxlength="24"
+              value="chirag"
+              placeholder="Enter any name to assemble & write..."
+              aria-label="Name to write"
+            />
+            <span class="input-hint" id="input-hint">Live brass engraving</span>
+          </div>
+
+          <button type="submit" class="primary-btn" id="btn-assemble-write">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span>Assemble &amp; Write</span>
+          </button>
+
+          <button type="button" class="secondary-btn" id="btn-write-now" title="Write immediately on paper without re-assembling">
+            <span>Write Only</span>
+          </button>
+        </form>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
